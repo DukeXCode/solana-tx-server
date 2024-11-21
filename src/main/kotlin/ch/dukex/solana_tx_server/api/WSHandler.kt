@@ -2,8 +2,8 @@ package ch.dukex.solana_tx_server.api
 
 import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.websocket.*
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.lang.IllegalArgumentException
 
 class WSHandler(
     val solanaService: SolanaService
@@ -24,8 +24,15 @@ class WSHandler(
     private suspend fun handleMessage(session: WebSocketSession, message: CustomWSMessage) {
         when (message) {
             is CustomWSMessage.PaymentRequest -> {
-                session.send("Payment request received")
+                session.send(createGeneratePaymentUrlMessage())
             }
+            else -> session.send("Message not recognized")
         }
+    }
+
+    private fun createGeneratePaymentUrlMessage(): String {
+        val paymentUrl = solanaService.createPaymentUrl()
+        val message = CustomWSMessage.PaymentUrlGenerated(paymentUrl)
+        return Json.encodeToString(message)
     }
 }

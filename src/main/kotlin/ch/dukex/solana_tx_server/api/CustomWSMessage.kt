@@ -11,4 +11,10 @@ sealed class CustomWSMessage {
         val amount: Double,
         val merchantId: String
     ) : CustomWSMessage()
+
+    @Serializable
+    @SerialName("PaymentUrlGenerated")
+    data class PaymentUrlGenerated(
+        val paymentUrl: String
+    ): CustomWSMessage()
 }
