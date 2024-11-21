@@ -1,9 +1,11 @@
 package ch.dukex.solana_tx_server.api
 
+import ch.dukex.solana_tx_server.PaymentSession
 import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.websocket.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.UUID
 
 class WSHandler(
     val solanaService: SolanaService
@@ -24,14 +26,19 @@ class WSHandler(
     private suspend fun handleMessage(session: WebSocketSession, message: CustomWSMessage) {
         when (message) {
             is CustomWSMessage.PaymentRequest -> {
-                session.send(createGeneratePaymentUrlMessage(message.amount))
+                val paymentSession = PaymentSession(
+                    uuid = UUID.randomUUID().toString(),
+                    amount = message.amount,
+                    merchantId = message.merchantId
+                )
+                session.send(createGeneratePaymentUrlMessage(message.amount, paymentSession.uuid))
             }
             else -> session.send("Message not recognized")
         }
     }
 
-    private fun createGeneratePaymentUrlMessage(amount: Double): String {
-        val paymentUrl = solanaService.createPaymentUrl(amount)
+    private fun createGeneratePaymentUrlMessage(amount: Double, uuid: String): String {
+        val paymentUrl = solanaService.createPaymentUrl(amount, uuid)
         val message = CustomWSMessage.PaymentUrlGenerated(paymentUrl)
         return Json.encodeToString(message)
     }
