@@ -1,5 +1,6 @@
 val kotlin_version: String by project
 val logback_version: String by project
+val mockkVersion: String by project
 
 plugins {
     kotlin("jvm") version "2.0.21"
@@ -32,4 +33,5 @@ dependencies {
 
     testImplementation("io.ktor:ktor-server-test-host-jvm")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version")
+    testImplementation("io.mockk:mockk:${mockkVersion}")
 }
