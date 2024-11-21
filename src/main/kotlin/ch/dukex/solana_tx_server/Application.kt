@@ -1,5 +1,6 @@
-package ch.dukex
+package ch.dukex.solana_tx_server
 
+import ch.dukex.solana_tx_server.api.configureSockets
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
