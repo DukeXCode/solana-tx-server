@@ -24,14 +24,14 @@ class WSHandler(
     private suspend fun handleMessage(session: WebSocketSession, message: CustomWSMessage) {
         when (message) {
             is CustomWSMessage.PaymentRequest -> {
-                session.send(createGeneratePaymentUrlMessage())
+                session.send(createGeneratePaymentUrlMessage(message.amount))
             }
             else -> session.send("Message not recognized")
         }
     }
 
-    private fun createGeneratePaymentUrlMessage(): String {
-        val paymentUrl = solanaService.createPaymentUrl()
+    private fun createGeneratePaymentUrlMessage(amount: Double): String {
+        val paymentUrl = solanaService.createPaymentUrl(amount)
         val message = CustomWSMessage.PaymentUrlGenerated(paymentUrl)
         return Json.encodeToString(message)
     }
