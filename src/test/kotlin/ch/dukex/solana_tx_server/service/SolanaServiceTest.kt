@@ -17,6 +17,6 @@ class SolanaServiceTest {
 
         val actual = SolanaService().createPaymentUrl(1.0, uuid)
 
-        assertEquals(actual = actual, expected = "solana:$pubKey?amount=1&reference=$uuid")
+        assertEquals(actual = actual, expected = "solana:$pubKey?amount=1.0&reference=$uuid")
     }
 }
