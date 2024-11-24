@@ -2,6 +2,11 @@ package ch.dukex.solana_tx_server.service
 
 import ch.dukex.solana_tx_server.Environment
 import ch.dukex.solana_tx_server.SolanaRpcClient
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.mapNotNull
 
 class SolanaService(
     private val client: SolanaRpcClient = SolanaRpcClient()
@@ -15,14 +20,26 @@ class SolanaService(
     }
 
     suspend fun findTransactionByReference(reference: String): SolanaRpcClient.GetTransactionResponse.Result.Transaction? {
-        val results = client.getSignaturesForAddress(Environment.publicKey).result
+        val signatures = client.getSignaturesForAddress(Environment.publicKey).result
 
-        for (result in results) {
-            val tx = client.getTransaction(result.signature).result.transaction
-            if (tx.message.accountKeys.contains(reference)) {
-                return tx
-            }
+        return coroutineScope {
+            signatures
+                .map { result ->
+                    async {
+                        try {
+                            client.getTransaction(result.signature).result.transaction
+                        } catch (e: Exception) {
+                            println("Error getting transaction ${result.signature}: ${e.message}")
+                            return@async null
+                        }
+                    }
+                }
+                .asFlow()
+                .mapNotNull { deferred ->
+                    deferred.await()?.takeIf { it.message.accountKeys.contains(reference) }
+                }
+                .firstOrNull()
         }
-        return null
     }
 }
+
