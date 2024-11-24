@@ -49,9 +49,7 @@ class WSHandler(
     }
 
     private suspend fun createMessageOnTransactionCompleted(reference: String, merchantId: String): String {
-        coroutineScope {
-            launch { trackTransaction(reference) }.join()
-        }
+        trackTransaction(reference)
         val message = CustomWSMessage.PaymentCompleted(reference, merchantId)
         return Json.encodeToString(message)
     }
