@@ -57,11 +57,9 @@ class WSHandler(
     private suspend fun trackTransaction(reference: String) {
         var isCompleted = false
         while (!isCompleted) {
-            coroutineScope {
-                launch {
-                    val transaction = solanaService.findTransactionByReference(reference) ?: return@launch
-                    isCompleted = transaction.signature.confirmationStatus == "finalized"
-                }.join()
+            val transaction = solanaService.findTransactionByReference(reference)
+            if (transaction != null) {
+                isCompleted = transaction.signature.confirmationStatus == "finalized"
             }
             delay(5_000)
         }
