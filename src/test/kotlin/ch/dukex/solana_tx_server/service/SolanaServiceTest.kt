@@ -35,6 +35,11 @@ class SolanaServiceTest {
             val service = SolanaService(solanaRpcClient)
             val reference = Keypair.generate().publicKey.toBase58()
 
+            val expectedSignature = SolanaRpcClient.GetSignaturesForAddressResponse.GetSignaturesForAddressResult(
+                "sig2",
+                20,
+                "finalized"
+            )
             val signaturesResponse = SolanaRpcClient.GetSignaturesForAddressResponse(
                 listOf(
                     SolanaRpcClient.GetSignaturesForAddressResponse.GetSignaturesForAddressResult(
@@ -42,11 +47,7 @@ class SolanaServiceTest {
                         10,
                         "finalized"
                     ),
-                    SolanaRpcClient.GetSignaturesForAddressResponse.GetSignaturesForAddressResult(
-                        "sig2",
-                        20,
-                        "finalized"
-                    )
+                    expectedSignature
                 )
             )
             coEvery { solanaRpcClient.getSignaturesForAddress(pubKey) } returns signaturesResponse
@@ -70,10 +71,11 @@ class SolanaServiceTest {
             )
             coEvery { solanaRpcClient.getTransaction("sig1") } returns txResponseOne
             coEvery { solanaRpcClient.getTransaction("sig2") } returns txResponseTwo
+            val expected = SolanaService.TransactionWithSignature(expectedSignature, expectedTx)
 
             val actual = service.findTransactionByReference(reference)
 
-            assertEquals(actual = actual, expected = expectedTx)
+            assertEquals(actual = actual, expected = expected)
         }
     }
 }
