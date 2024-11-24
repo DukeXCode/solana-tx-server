@@ -27,18 +27,18 @@ class WSHandler(
         when (message) {
             is CustomWSMessage.PaymentRequest -> {
                 val paymentSession = PaymentSession(
-                    uuid = Keypair.generate().publicKey.toBase58(),
+                    reference = Keypair.generate().publicKey.toBase58(),
                     amount = message.amount,
                     merchantId = message.merchantId
                 )
-                session.send(createGeneratePaymentUrlMessage(message.amount, paymentSession.uuid))
+                session.send(createGeneratePaymentUrlMessage(message.amount, paymentSession.reference))
             }
             else -> session.send("Message not recognized")
         }
     }
 
-    private fun createGeneratePaymentUrlMessage(amount: Double, uuid: String): String {
-        val paymentUrl = solanaService.createPaymentUrl(amount, uuid)
+    private fun createGeneratePaymentUrlMessage(amount: Double, reference: String): String {
+        val paymentUrl = solanaService.createPaymentUrl(amount, reference)
         val message = CustomWSMessage.PaymentUrlGenerated(paymentUrl)
         return Json.encodeToString(message)
     }
