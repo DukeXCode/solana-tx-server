@@ -5,7 +5,7 @@ import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.websocket.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import java.util.UUID
+import org.sol4k.Keypair
 
 class WSHandler(
     val solanaService: SolanaService
@@ -27,7 +27,7 @@ class WSHandler(
         when (message) {
             is CustomWSMessage.PaymentRequest -> {
                 val paymentSession = PaymentSession(
-                    uuid = UUID.randomUUID().toString(),
+                    uuid = Keypair.generate().publicKey.toBase58(),
                     amount = message.amount,
                     merchantId = message.merchantId
                 )
