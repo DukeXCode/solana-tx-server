@@ -29,17 +29,22 @@ class WSHandler(
     private suspend fun handleMessage(session: WebSocketSession, message: CustomWSMessage) {
         when (message) {
             is CustomWSMessage.PaymentRequest -> {
-                val paymentSession = PaymentSession(
-                    reference = Keypair.generate().publicKey.toBase58(),
-                    amount = message.amount,
-                    merchantId = message.merchantId
-                )
+                val paymentSession = createPaymentSession(message)
                 session.send(createGeneratePaymentUrlMessage(paymentSession.amount, paymentSession.reference))
                 session.send(createMessageOnTransactionCompleted(paymentSession.reference, paymentSession.merchantId))
             }
 
             else -> session.send("Message not recognized")
         }
+    }
+
+    private fun createPaymentSession(message: CustomWSMessage.PaymentRequest): PaymentSession {
+        val paymentSession = PaymentSession(
+            reference = Keypair.generate().publicKey.toBase58(),
+            amount = message.amount,
+            merchantId = message.merchantId
+        )
+        return repository.createPaymentSession(paymentSession)
     }
 
     private fun createGeneratePaymentUrlMessage(amount: Double, reference: String): String {
