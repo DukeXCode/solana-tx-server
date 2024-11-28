@@ -3,9 +3,7 @@ package ch.dukex.solana_tx_server.api
 import ch.dukex.solana_tx_server.PaymentSession
 import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.websocket.*
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.sol4k.Keypair
