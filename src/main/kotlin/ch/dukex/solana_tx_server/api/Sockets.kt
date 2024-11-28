@@ -1,5 +1,7 @@
 package ch.dukex.solana_tx_server.api
 
+import ch.dukex.solana_tx_server.db.DatabaseFactory
+import ch.dukex.solana_tx_server.db.PaymentSessionRepository
 import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.server.application.*
 import io.ktor.server.routing.*
@@ -13,9 +15,10 @@ fun Application.configureSockets() {
         maxFrameSize = Long.MAX_VALUE
         masking = false
     }
+    val db = DatabaseFactory.init()
     routing {
         webSocket("/connect") {
-            WSHandler(SolanaService()).handleSession(this)
+            WSHandler(SolanaService(), PaymentSessionRepository(db)).handleSession(this)
         }
     }
 }

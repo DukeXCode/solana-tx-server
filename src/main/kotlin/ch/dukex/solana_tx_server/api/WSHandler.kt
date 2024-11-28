@@ -1,6 +1,7 @@
 package ch.dukex.solana_tx_server.api
 
 import ch.dukex.solana_tx_server.PaymentSession
+import ch.dukex.solana_tx_server.db.PaymentSessionRepository
 import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.websocket.*
 import kotlinx.coroutines.delay
@@ -9,7 +10,8 @@ import kotlinx.serialization.json.Json
 import org.sol4k.Keypair
 
 class WSHandler(
-    private val solanaService: SolanaService
+    private val solanaService: SolanaService,
+    private val repository: PaymentSessionRepository
 ) {
     suspend fun handleSession(session: WebSocketSession) {
         for (frame in session.incoming) {
