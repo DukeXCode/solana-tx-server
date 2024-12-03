@@ -1,17 +1,19 @@
 package ch.dukex.solana_tx_server.api
 
+import ch.dukex.solana_tx_server.MonitorCallback
 import ch.dukex.solana_tx_server.PaymentSession
+import ch.dukex.solana_tx_server.PaymentSessionMonitor
 import ch.dukex.solana_tx_server.db.PaymentSessionRepository
 import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.websocket.*
-import kotlinx.coroutines.delay
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.sol4k.Keypair
 
 class WSHandler(
     private val solanaService: SolanaService,
-    private val repository: PaymentSessionRepository
+    private val repository: PaymentSessionRepository,
+    private val monitor: PaymentSessionMonitor
 ) {
     suspend fun handleSession(session: WebSocketSession) {
         for (frame in session.incoming) {
@@ -31,7 +33,17 @@ class WSHandler(
             is CustomWSMessage.PaymentRequest -> {
                 val paymentSession = createPaymentSession(message)
                 session.send(createGeneratePaymentUrlMessage(paymentSession.amount, paymentSession.reference))
-                session.send(createMessageOnTransactionCompleted(paymentSession.reference, paymentSession.merchantId))
+                monitor.addSession(
+                    paymentSession,
+                    MonitorCallback(session) {
+                        it.send(
+                            createMessageOnTransactionCompleted(
+                                paymentSession.reference,
+                                paymentSession.merchantId
+                            )
+                        )
+                    }
+                )
             }
 
             else -> session.send("Message not recognized")
@@ -53,20 +65,8 @@ class WSHandler(
         return Json.encodeToString(message)
     }
 
-    private suspend fun createMessageOnTransactionCompleted(reference: String, merchantId: String): String {
-        trackTransaction(reference)
+    private fun createMessageOnTransactionCompleted(reference: String, merchantId: String): String {
         val message = CustomWSMessage.PaymentCompleted(reference, merchantId)
         return Json.encodeToString(message)
-    }
-
-    private suspend fun trackTransaction(reference: String) {
-        var isCompleted = false
-        while (!isCompleted) {
-            val transaction = solanaService.findTransactionByReference(reference)
-            if (transaction != null) {
-                isCompleted = transaction.signature.confirmationStatus == "finalized"
-            }
-            delay(5_000)
-        }
     }
 }

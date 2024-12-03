@@ -1,16 +1,27 @@
 package ch.dukex.solana_tx_server
 
 import ch.dukex.solana_tx_server.api.configureSockets
+import ch.dukex.solana_tx_server.db.DatabaseFactory
+import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
-fun main() {
-    embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module)
-        .start(wait = true)
+val db = DatabaseFactory.init()
+val paymentSessionMonitor = PaymentSessionMonitor(SolanaService())
+
+suspend fun main() {
+    coroutineScope {
+        launch { paymentSessionMonitor.monitor() }
+
+        embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module)
+            .start(wait = true)
+    }
 }
 
 fun Application.module() {
     configureSerialization()
-    configureSockets()
+    configureSockets(db, paymentSessionMonitor)
 }
