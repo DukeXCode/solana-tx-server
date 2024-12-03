@@ -1,14 +1,16 @@
 package ch.dukex.solana_tx_server
 
+import ch.dukex.solana_tx_server.db.PaymentSessionRepository
 import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.websocket.*
 import kotlinx.coroutines.delay
 
 class PaymentSessionMonitor(
     private val solanaService: SolanaService,
-    private val sessionAndCallbacks: MutableMap<PaymentSession, MonitorCallback> = mutableMapOf()
+    private val repository: PaymentSessionRepository,
+    private val sessionAndCallbacks: MutableMap<PaymentSession, MonitorCallback> = mutableMapOf(),
 ) {
-    fun addSession(paymentSession: PaymentSession, callback: MonitorCallback)  {
+    fun addSession(paymentSession: PaymentSession, callback: MonitorCallback) {
         sessionAndCallbacks += paymentSession to callback
     }
 
@@ -16,12 +18,19 @@ class PaymentSessionMonitor(
         while (true) {
             delay(10_000)
             for (item in sessionAndCallbacks) {
-                if (solanaService.findTransactionByReference(item.key.reference) != null) {
+                val tx = solanaService.findTransactionByReference(item.key.reference)
+                if (tx != null && item.key.status == PaymentStatus.PENDING) {
                     item.value.callback(item.value.session)
                     sessionAndCallbacks.remove(item.key)
+                    completePaymentSession(item.key)
                 }
             }
         }
+    }
+
+    private fun completePaymentSession(paymentSession: PaymentSession) {
+        paymentSession.status = PaymentStatus.CONFIRMED
+        repository.updatePaymentSessionStatus(paymentSession.reference, PaymentStatus.CONFIRMED)
     }
 }
 

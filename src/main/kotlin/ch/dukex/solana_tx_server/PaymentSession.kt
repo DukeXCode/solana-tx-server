@@ -4,7 +4,7 @@ data class PaymentSession(
     val reference: String,
     val amount: Double,
     val merchantId: String,
-    val status: PaymentStatus = PaymentStatus.PENDING,
+    var status: PaymentStatus = PaymentStatus.PENDING,
     val transactionSignature: String? = null
 )
 

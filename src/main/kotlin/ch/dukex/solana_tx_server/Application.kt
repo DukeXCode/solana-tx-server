@@ -2,6 +2,7 @@ package ch.dukex.solana_tx_server
 
 import ch.dukex.solana_tx_server.api.configureSockets
 import ch.dukex.solana_tx_server.db.DatabaseFactory
+import ch.dukex.solana_tx_server.db.PaymentSessionRepository
 import ch.dukex.solana_tx_server.service.SolanaService
 import io.ktor.server.application.*
 import io.ktor.server.engine.*
@@ -10,7 +11,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
 val db = DatabaseFactory.init()
-val paymentSessionMonitor = PaymentSessionMonitor(SolanaService())
+val paymentSessionMonitor = PaymentSessionMonitor(SolanaService(), repository = PaymentSessionRepository(db))
 
 suspend fun main() {
     coroutineScope {
