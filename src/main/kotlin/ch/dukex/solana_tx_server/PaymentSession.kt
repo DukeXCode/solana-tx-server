@@ -9,5 +9,8 @@ data class PaymentSession(
 )
 
 enum class PaymentStatus {
-    PENDING, INITIATED, CONFIRMED, FAILED
+  PENDING,
+  INITIATED,
+  CONFIRMED,
+  FAILED
 }
