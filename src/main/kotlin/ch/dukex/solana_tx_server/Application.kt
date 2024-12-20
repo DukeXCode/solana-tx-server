@@ -15,15 +15,15 @@ val paymentSessionMonitor =
     PaymentSessionMonitor(SolanaService(), repository = PaymentSessionRepository(db))
 
 suspend fun main() {
-  coroutineScope {
-    launch { paymentSessionMonitor.monitor() }
+    coroutineScope {
+        launch { paymentSessionMonitor.monitor() }
 
-    embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module)
-        .start(wait = true)
-  }
+        embeddedServer(Netty, port = 8080, host = "0.0.0.0", module = Application::module)
+            .start(wait = true)
+    }
 }
 
 fun Application.module() {
-  configureSerialization()
-  configureSockets(db, paymentSessionMonitor)
+    configureSerialization()
+    configureSockets(db, paymentSessionMonitor)
 }

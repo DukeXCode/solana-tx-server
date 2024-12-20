@@ -1,5 +1,9 @@
 # Solana TX Server
 
+## Code Formatting
+
+This project is formatted with ktfmt ([IntelliJ Plugin](https://plugins.jetbrains.com/plugin/14912-ktfmt))
+
 ## Tasks
 
 - [ ] Use Flyway for db migration

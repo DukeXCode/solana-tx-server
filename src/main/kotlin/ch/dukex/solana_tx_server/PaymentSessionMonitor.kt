@@ -10,28 +10,28 @@ class PaymentSessionMonitor(
     private val repository: PaymentSessionRepository,
     private val sessionAndCallbacks: MutableMap<PaymentSession, MonitorCallback> = mutableMapOf(),
 ) {
-  fun addSession(paymentSession: PaymentSession, callback: MonitorCallback) {
-    sessionAndCallbacks += paymentSession to callback
-  }
-
-  suspend fun monitor() {
-    while (true) {
-      delay(10_000)
-      for (item in sessionAndCallbacks) {
-        val tx = solanaService.findTransactionByReference(item.key.reference)
-        if (tx != null && item.key.status == PaymentStatus.PENDING) {
-          item.value.callback(item.value.session)
-          sessionAndCallbacks.remove(item.key)
-          completePaymentSession(item.key)
-        }
-      }
+    fun addSession(paymentSession: PaymentSession, callback: MonitorCallback) {
+        sessionAndCallbacks += paymentSession to callback
     }
-  }
 
-  private fun completePaymentSession(paymentSession: PaymentSession) {
-    paymentSession.status = PaymentStatus.CONFIRMED
-    repository.updatePaymentSessionStatus(paymentSession.reference, PaymentStatus.CONFIRMED)
-  }
+    suspend fun monitor() {
+        while (true) {
+            delay(10_000)
+            for (item in sessionAndCallbacks) {
+                val tx = solanaService.findTransactionByReference(item.key.reference)
+                if (tx != null && item.key.status == PaymentStatus.PENDING) {
+                    item.value.callback(item.value.session)
+                    sessionAndCallbacks.remove(item.key)
+                    completePaymentSession(item.key)
+                }
+            }
+        }
+    }
+
+    private fun completePaymentSession(paymentSession: PaymentSession) {
+        paymentSession.status = PaymentStatus.CONFIRMED
+        repository.updatePaymentSessionStatus(paymentSession.reference, PaymentStatus.CONFIRMED)
+    }
 }
 
 data class MonitorCallback(
