@@ -2,7 +2,7 @@
 
 ## Critical (Fix Before Making Public)
 
-- [ ] Replace all `println()` with SLF4J logging (`SolanaService.kt:31`, `Airdrop.kt:12`)
+- [ ] Replace all `println()` with SLF4J logging (~~`SolanaService.kt:31`~~, `Airdrop.kt:12`)
 - [ ] Move `Airdrop.kt` to `src/test` or delete it — it's a dev script, not production code
 - [ ] Fix unsafe `!!` null assertions in `Schema.kt:57-60`
 - [ ] Set WebSocket frame size limit in `Sockets.kt:16` (currently `Long.MAX_VALUE`)

@@ -7,8 +7,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.mapNotNull
+import org.slf4j.LoggerFactory
 
 class SolanaService(private val client: SolanaRpcClient = SolanaRpcClient()) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     /**
      * @param amount amount of transaction in SOL
      * @param uuid reference for transaction base58 encoded
@@ -28,7 +31,7 @@ class SolanaService(private val client: SolanaRpcClient = SolanaRpcClient()) {
                             val transaction = client.getTransaction(result.signature).result.transaction
                             return@async TransactionWithSignature(signature = result, transaction = transaction)
                         } catch (e: Exception) {
-                            println("Error getting transaction ${result.signature}: ${e.message}")
+                            log.warn("Error getting transaction {}", result.signature, e)
                             return@async null
                         }
                     }
