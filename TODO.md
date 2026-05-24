@@ -10,7 +10,7 @@
 
 ## High Priority
 
-- [ ] Write a proper README — what the project does, architecture overview, env vars, how to run
+- [x] Write a proper README — what the project does, architecture overview, env vars, how to run
 - [ ] Make database host configurable via env var (`DatabaseFactory.kt:12` hardcodes `localhost`)
 - [ ] Add input validation for `PaymentRequest` in `WSHandler.kt` (amount > 0, non-empty merchantId)
 - [ ] Improve exception handling in `SolanaService.kt:27-33` — currently swallows all RPC errors silently
