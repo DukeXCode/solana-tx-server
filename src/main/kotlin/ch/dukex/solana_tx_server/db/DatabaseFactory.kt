@@ -9,7 +9,7 @@ object DatabaseFactory {
     fun init(): Database {
         val config =
             HikariConfig().apply {
-                jdbcUrl = "jdbc:postgresql://localhost:${Environment.dbPort}/${Environment.dbName}"
+                jdbcUrl = "jdbc:postgresql://${Environment.dbHost}:${Environment.dbPort}/${Environment.dbName}"
                 driverClassName = "org.postgresql.Driver"
                 username = Environment.dbUser
                 password = Environment.dbPassword
