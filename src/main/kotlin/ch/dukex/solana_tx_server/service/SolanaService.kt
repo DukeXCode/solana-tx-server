@@ -21,7 +21,12 @@ class SolanaService(private val client: SolanaRpcClient = SolanaRpcClient()) {
     }
 
     suspend fun findTransactionByReference(reference: String): TransactionWithSignature? {
-        val signatures = client.getSignaturesForAddress(Environment.publicKey).result
+        val signatures = try {
+            client.getSignaturesForAddress(Environment.publicKey).result
+        } catch (e: Exception) {
+            log.error("Failed to fetch signatures for address {}", Environment.publicKey, e)
+            return null
+        }
 
         return coroutineScope {
             signatures
@@ -29,10 +34,10 @@ class SolanaService(private val client: SolanaRpcClient = SolanaRpcClient()) {
                     async {
                         try {
                             val transaction = client.getTransaction(result.signature).result.transaction
-                            return@async TransactionWithSignature(signature = result, transaction = transaction)
+                            TransactionWithSignature(signature = result, transaction = transaction)
                         } catch (e: Exception) {
-                            log.warn("Error getting transaction {}", result.signature, e)
-                            return@async null
+                            log.warn("Failed to fetch transaction {}", result.signature, e)
+                            null
                         }
                     }
                 }
