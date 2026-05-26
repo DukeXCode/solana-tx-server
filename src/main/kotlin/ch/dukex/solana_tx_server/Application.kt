@@ -10,7 +10,7 @@ import io.ktor.server.netty.*
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
-val db = DatabaseFactory.init()
+val db = run { Environment.validate(); DatabaseFactory.init() }
 val paymentSessionMonitor =
     PaymentSessionMonitor(SolanaService(), repository = PaymentSessionRepository(db))
 
