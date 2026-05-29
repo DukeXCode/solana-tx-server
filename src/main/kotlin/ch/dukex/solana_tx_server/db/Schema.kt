@@ -54,10 +54,10 @@ class PaymentSessionRepository(private val database: Database) {
 
     private fun mapRowToPaymentSession(row: QueryRowSet): PaymentSession {
         return PaymentSession(
-            reference = row[PaymentSessionEntity.reference]!!,
-            amount = row[PaymentSessionEntity.amount]!!.toDouble(),
-            merchantId = row[PaymentSessionEntity.merchantId]!!,
-            status = PaymentStatus.valueOf(row[PaymentSessionEntity.status]!!),
+            reference = checkNotNull(row[PaymentSessionEntity.reference]) { "payment_session.reference was null" },
+            amount = checkNotNull(row[PaymentSessionEntity.amount]) { "payment_session.amount was null" }.toDouble(),
+            merchantId = checkNotNull(row[PaymentSessionEntity.merchantId]) { "payment_session.merchant_id was null" },
+            status = PaymentStatus.valueOf(checkNotNull(row[PaymentSessionEntity.status]) { "payment_session.status was null" }),
         )
     }
 

@@ -31,6 +31,14 @@ class WSHandler(
     private suspend fun handleMessage(session: WebSocketSession, message: CustomWSMessage) {
         when (message) {
             is CustomWSMessage.PaymentRequest -> {
+                if (message.amount <= 0) {
+                    session.send("Invalid request: amount must be greater than 0")
+                    return
+                }
+                if (message.merchantId.isBlank()) {
+                    session.send("Invalid request: merchantId must not be empty")
+                    return
+                }
                 val paymentSession = createPaymentSession(message)
                 session.send(
                     createGeneratePaymentUrlMessage(paymentSession.amount, paymentSession.reference)

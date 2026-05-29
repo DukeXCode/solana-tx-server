@@ -2,19 +2,19 @@
 
 ## Critical (Fix Before Making Public)
 
-- [ ] Replace all `println()` with SLF4J logging (`SolanaService.kt:31`, `Airdrop.kt:12`)
-- [ ] Move `Airdrop.kt` to `src/test` or delete it — it's a dev script, not production code
-- [ ] Fix unsafe `!!` null assertions in `Schema.kt:57-60`
-- [ ] Set WebSocket frame size limit in `Sockets.kt:16` (currently `Long.MAX_VALUE`)
-- [ ] Set log level to `INFO` in `logback.xml` (currently `trace`)
+- [x] Replace all `println()` with SLF4J logging (~~`SolanaService.kt:31`~~, `Airdrop.kt:12`)
+- [x] Move `Airdrop.kt` to `src/test` or delete it — it's a dev script, not production code
+- [x] Fix unsafe `!!` null assertions in `Schema.kt:57-60`
+- [x] Set WebSocket frame size limit in `Sockets.kt:16` (currently `Long.MAX_VALUE`)
+- [x] Set log level to `INFO` in `logback.xml` (currently `trace`)
 
 ## High Priority
 
-- [ ] Write a proper README — what the project does, architecture overview, env vars, how to run
-- [ ] Make database host configurable via env var (`DatabaseFactory.kt:12` hardcodes `localhost`)
-- [ ] Add input validation for `PaymentRequest` in `WSHandler.kt` (amount > 0, non-empty merchantId)
-- [ ] Improve exception handling in `SolanaService.kt:27-33` — currently swallows all RPC errors silently
-- [ ] Validate environment variables on startup (`Environment.kt`)
+- [x] Write a proper README — what the project does, architecture overview, env vars, how to run
+- [x] Make database host configurable via env var (`DatabaseFactory.kt:12` hardcodes `localhost`)
+- [x] Add input validation for `PaymentRequest` in `WSHandler.kt` (amount > 0, non-empty merchantId)
+- [x] Improve exception handling in `SolanaService.kt:27-33` — currently swallows all RPC errors silently
+- [x] Validate environment variables on startup (`Environment.kt`)
 
 ## Medium Priority
 

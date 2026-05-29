@@ -7,8 +7,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.mapNotNull
+import org.slf4j.LoggerFactory
 
 class SolanaService(private val client: SolanaRpcClient = SolanaRpcClient()) {
+    private val log = LoggerFactory.getLogger(javaClass)
+
     /**
      * @param amount amount of transaction in SOL
      * @param uuid reference for transaction base58 encoded
@@ -18,7 +21,12 @@ class SolanaService(private val client: SolanaRpcClient = SolanaRpcClient()) {
     }
 
     suspend fun findTransactionByReference(reference: String): TransactionWithSignature? {
-        val signatures = client.getSignaturesForAddress(Environment.publicKey).result
+        val signatures = try {
+            client.getSignaturesForAddress(Environment.publicKey).result
+        } catch (e: Exception) {
+            log.error("Failed to fetch signatures for address {}", Environment.publicKey, e)
+            return null
+        }
 
         return coroutineScope {
             signatures
@@ -26,10 +34,10 @@ class SolanaService(private val client: SolanaRpcClient = SolanaRpcClient()) {
                     async {
                         try {
                             val transaction = client.getTransaction(result.signature).result.transaction
-                            return@async TransactionWithSignature(signature = result, transaction = transaction)
+                            TransactionWithSignature(signature = result, transaction = transaction)
                         } catch (e: Exception) {
-                            println("Error getting transaction ${result.signature}: ${e.message}")
-                            return@async null
+                            log.warn("Failed to fetch transaction {}", result.signature, e)
+                            null
                         }
                     }
                 }
