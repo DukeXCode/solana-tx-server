@@ -32,13 +32,14 @@ Client                  Server                  Solana RPC
 
 ## Environment variables
 
-| Variable      | Purpose                                                          |
-| ------------- | ---------------------------------------------------------------- |
-| `PUBLIC_KEY`  | Merchant Solana public key — receives funds, embedded in the URL |
-| `DB_PORT`     | Postgres port (host is hardcoded to `localhost`)                 |
-| `DB_NAME`     | Postgres database name                                           |
-| `DB_USER`     | Postgres user                                                    |
-| `DB_PASSWORD` | Postgres password                                                |
+| Variable      | Purpose                                                           |
+| ------------- |-------------------------------------------------------------------|
+| `PUBLIC_KEY`  | Merchant Solana public key — receives funds, embedded in the URL  |
+| `DB_PORT`     | Postgres port                                                     |
+| `DB_HOST`    | Postres database hostname, default `localhost`                    |
+| `DB_NAME`     | Postgres database name                                            |
+| `DB_USER`     | Postgres user                                                     |
+| `DB_PASSWORD` | Postgres password                                                 |
 
 ## Running
 
