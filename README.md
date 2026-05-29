@@ -23,10 +23,10 @@ Payment flow:
 ```
 Client                  Server                  Solana RPC
   │── PaymentRequest ────▶│
-  │                       │── persist session ──▶ Postgres
+  │                        │── persist session ──▶ Postgres
   │◀── PaymentUrlGenerated│
-  │                       │── poll signatures ──▶│   (every 10s)
-  │                       │◀── tx found ─────────│
+  │                        │── poll signatures ──▶│   (every 10s)
+  │                        │◀── tx found ─────────│
   │◀── PaymentCompleted ──│
 ```
 
